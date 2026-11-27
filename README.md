@@ -89,6 +89,23 @@ Two tasks where an LLM turns messy EMR text into analysis-ready categories, each
 
 Details: [notebook 3](notebooks/03_llm_features.ipynb), [`reports/llm_drug_errors.csv`](reports/llm_drug_errors.csv), [`reports/llm_ccsr_disagreements.csv`](reports/llm_ccsr_disagreements.csv).
 
+### When is an LLM worth it?
+
+The usual objection is "an LLM is more expensive." On this project the money is the smallest cost:
+
+- **It pays per unique string, not per patient.** 534 drug strings and 734 ICD descriptions, 40 per call, come to 33 API calls for the whole run. Answers are cached, so a rerun costs nothing and a new dataset only pays for strings not seen before. The CCSR category list is sent once as a cached system prompt.
+- **Cost follows vocabulary size, not hospital size.** A hospital ten times larger does not have ten times more drug names, so the bill grows slowly while the alternative, a person mapping strings by hand, grows with every new string.
+- **The gain depends on the task.** For drug names, which are regular, a keyword list is almost as good (93.4% vs 93.8% strict). For diagnosis groups, which need medical knowledge, the LLM doubles the baseline (80.9% vs 38.7%). The LLM is worth it where the text is varied and the mapping needs knowledge, not everywhere.
+- **The best option is an official mapping, when it exists.** NDC -> RxNav and ICD-10 -> AHRQ CCSR are free and exact; they are the gold standards here. The LLM belongs where no lookup exists: free-text orders without an NDC, local hospital codes, abbreviations, misspellings, notes. Testing it where the answer is known is how we know how far to trust it where it isn't.
+- **The costs that matter more are not money.** Reproducibility (the model is pinned and every answer cached), validation (it still needs a gold standard to be measured against) and privacy (only strings are sent, never patient records).
+
+| Decision | Why |
+|---|---|
+| Use the LLM for diagnosis grouping | +42 points over TF-IDF; the task needs medical knowledge |
+| Keep official mappings as the first choice | Free, exact and auditable; the LLM is the fallback for text without a code |
+| Deduplicate strings and cache every answer | Cost scales with unique strings; reruns are free and reproducible |
+| Send only strings, no patient-level data | Privacy by design |
+
 ## Data
 
 - **MIMIC-IV Clinical Database Demo v2.2** (Johnson A, Bulgarelli L, Pollard T, Horng S, Celi LA, Mark R. PhysioNet), [physionet.org/content/mimic-iv-demo/2.2](https://physionet.org/content/mimic-iv-demo/2.2/), license: **Open Data Commons Open Database License v1.0**. 100 de-identified patients from Beth Israel Deaconess Medical Center. Tables used: `patients`, `admissions`, `diagnoses_icd`, `d_icd_diagnoses`, `labevents`, `d_labitems`, `prescriptions`. Not committed; download commands below.
