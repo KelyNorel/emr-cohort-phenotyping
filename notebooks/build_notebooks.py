@@ -380,27 +380,59 @@ ndc_cls = gold_ndc_classes(con)""")]
 manufacturers, strengths, or, as seen in notebook 1, different insulins). The gold label for a string
 is the **set** of classes its NDCs map to. The LLM (or baseline) is correct if its answer is in that
 set. Strings whose NDCs RxNav could not classify (IV bags, supplies, NDC missing) have no gold label
-and are left out of the scoring.""")]
+and are left out of the scoring.
+
+**Strict and lenient.** ATC codes are assigned per *ingredient*, not per product or route, and many
+ingredients have several: lidocaine is a local anesthetic (N01BB) *and* an IV antiarrhythmic (C01BB),
+ibuprofen is an analgesic (M01AE) *and* a cardiac drug for newborns (C01EB). The strict gold keeps
+the named (cardiometabolic) class, which suits the phenotype but turns a lidocaine patch into an
+"antiarrhythmic". The lenient gold also accepts any other ATC use of the same ingredient.""")]
     C += [code("""from src.llm_eval import drug_gold_table
-gold = drug_gold_table(con, ndc_cls)
+gold = drug_gold_table(con, ndc_cls, gold_ndc_classes(con, all_uses=True))
 print(len(gold), "distinct drug strings with a gold class;",
-      (gold.gold.map(len) > 1).sum(), "of them map to more than one class")
+      (gold.gold.map(len) > 1).sum(), "with several strict classes,",
+      (gold.lenient.map(len) > 1).sum(), "with several ATC uses")
 gold.head(8)""")]
     C += [code("""llm = llm_drug_classes(gold.drug.tolist())   # cached after the first run
 gold["llm"] = gold.drug.map(llm)
 gold["keyword"] = gold.drug.map(keyword_drug_class)
 from src.llm_eval import score_drugs
 acc = score_drugs(gold)
+acc.to_csv(REPORTS / "llm_drug_accuracy.csv")
 acc""")]
-    C += [md("""Overall accuracy is dominated by "other" (fluids, electrolytes, vitamins...). The part that
-matters for the phenotype is the **named classes**, so the table also shows accuracy on strings
-whose gold class is a named class, and on the diabetes classes alone.""")]
-    C += [code("""from src.llm_eval import confusion
-confusion(gold, "llm")""")]
+    C += [md("""**Strict scoring: a tie.** The LLM and a keyword list written in an hour score the same
+(~93-94%), and both get all 12 diabetes-drug strings right. Most strings are easy: generic names
+spelled out in full. If the question were only "can an LLM beat keywords on this data", the
+answer would be **no**.
+
+**What the strict misses are.** Look at the strings the LLM "got wrong" under strict scoring but
+that match another ATC use of the same ingredient:""")]
+    C += [code("""from src.llm_eval import reference_artifacts
+art = reference_artifacts(gold)
+art""")]
+    C += [md("""These are the reference, not the LLM, being wrong *for this purpose*: topical lidocaine (jelly,
+patch, PICC insertion) is not an antiarrhythmic; ibuprofen and indomethacin carry a cardiac code
+because they close a patent ductus in newborns; Nephrocaps (a B-vitamin) becomes "lipid lowering"
+through niacin; heparin flushes keep catheters open rather than anticoagulate the patient. The LLM
+reads the product and route; ATC only knows the ingredient.
+
+**Lenient scoring: the LLM pulls ahead** (98% vs 95%), and the errors that remain are different in kind:""")]
     C += [code("""from src.llm_eval import errors
 err = errors(gold)
 err.to_csv(REPORTS / "llm_drug_errors.csv", index=False)
 err""")]
+    C += [md("""- **The keyword baseline fails the way keyword lists always fail.** "Ny**statin**" (an antifungal)
+  matches the statin rule; "lidocaine-**pril**ocaine" matches the ACE-inhibitor rule ("-pril");
+  brand names (Nexium, Tricor, Avapro) and abbreviations ("Digox", "Sulfameth/Trimethoprim") are
+  missed. Each fix is easy, but you only find them by checking against a reference.
+- **The LLM's remaining "errors" are defensible.** Methadone and hydrocodone-acetaminophen are
+  opioids; ATC files methadone under addiction treatment (N07BC) and hydrocodone combinations under
+  cough medicines (R05DA). Rifaximin is an antibiotic that ATC files as an intestinal anti-infective.
+  Sotalol is both a beta blocker and an antiarrhythmic.
+
+Confusion table of the LLM against the strict gold (rows: gold, columns: LLM answer):""")]
+    C += [code("""from src.llm_eval import confusion
+confusion(gold, "llm")""")]
 
     C += [md("""## Does it change the cohort?
 
@@ -425,6 +457,16 @@ for name in ["LLM (drug string)", "keyword baseline"]:
     if len(diff):
         print(diff[["subject_id", "def2_codes_evidence_gold", "def2_codes_evidence_x", "def3_evidence_no_code_gold",
                     "def3_evidence_no_code_x", "diabetes_drugs_gold", "diabetes_drugs_x"]].to_string(index=False))""")]
+    C += [md("""**Definition 2 does not move (27 with every source). Definition 3 drops from 5 to 2**, and the
+three patients who drop are exactly the cardiac-surgery patients from notebook 1: their orders say
+just "Insulin", and only the NDC reveals it was Lantus. Neither the LLM nor the keywords can see
+that, so both call it rapid-acting insulin.
+
+Here that happens to *remove* three likely false positives (their HbA1c is 5.4-6.1%), so the
+text-based cohort looks "better". It is better for the wrong reason: the same blindness would also
+drop a real diabetic whose basal insulin was ordered as "Insulin". **When a structured code (NDC)
+exists, it carries information no amount of text understanding can recover**; the LLM is the tool
+for the fields that have no code.""")]
 
     C += [md("""## B. Diagnosis grouping (ICD-10 -> CCSR)
 
@@ -440,15 +482,62 @@ dx = ccsr[ccsr.icd_code.isin(codes)].copy()
 dx["llm"] = dx.description.map(llm_ccsr(dx.description.tolist(), cats))
 dx["tfidf"] = dx.description.map(tfidf_ccsr(dx.description.tolist(), cats))
 from src.llm_eval import score_ccsr
-score_ccsr(dx)""")]
+sc = score_ccsr(dx)
+sc.to_csv(REPORTS / "llm_ccsr_accuracy.csv")
+sc""")]
+    C += [md("""**Here the LLM wins clearly: about 81% vs 39%.** Picking one of ~550 categories from a text
+description takes medical knowledge that word overlap cannot supply. TF-IDF sends "cardiac
+tamponade" to *cardiac cancers*, "amyotrophic lateral sclerosis" to *multiple sclerosis*,
+"cellulitis of left lower limb" to *fracture of the lower limb* and "anorexia nervosa" to
+*diabetes mellitus, type 1*; the LLM gets all four right. Unlike the drug task, this is where an LLM
+earns its cost.
+
+What kind of disagreements are left?""")]
     C += [code("""from src.llm_eval import ccsr_disagreements
 cd = ccsr_disagreements(dx, cats)
 cd.to_csv(REPORTS / "llm_ccsr_disagreements.csv", index=False)
-cd.head(25)""")]
+same_system = cd.llm.str[:3] == cd.ccsr_gold.str[:3]
+pd.Series({
+    "LLM disagrees with the default category": len(cd),
+    "... but picked another category AHRQ also assigns (lenient match)": int(cd.lenient_ok.sum()),
+    "... same body system (first 3 letters of the code)": int(same_system.sum()),
+    "... different body system": int((~same_system).sum()),
+}).rename("ICD-10 codes").to_frame()""")]
+    C += [md("""The diabetes codes, the ones this project cares about, show the most common pattern:""")]
+    C += [code("""cd[cd.icd_code.str.startswith(("E10", "E11"))][["icd_code", "description", "ccsr_gold", "gold_desc", "llm", "llm_desc", "lenient_ok"]]""")]
+    C += [md("""CCSR's default groups diabetes **by complication** (END002 "without complication", END003 "with
+complication"); the LLM groups it **by type** (END005 "Type 2"). AHRQ assigns both to every one of
+these codes, so all are lenient matches. For a T2D phenotype the LLM's choice is arguably the more
+useful one. Other strict misses follow CCSR-specific conventions, for example bleeding ulcers go to
+"GI hemorrhage" rather than "ulcer", and stroke after-effects to "sequela of cerebral infarction".
+
+Codes where the LLM chose a category AHRQ does not assign at all:""")]
+    C += [code("""cd[~cd.lenient_ok][["icd_code", "description", "gold_desc", "llm_desc"]].head(20)""")]
+    C += [md("""Many of these are boundary calls rather than mistakes. Hepatorenal syndrome is kidney failure
+caused by liver disease: CCSR files it under liver, the LLM under kidney. Symptom codes (R codes:
+tachycardia, hypoxemia, splenomegaly) go to CCSR's "signs and symptoms" buckets, while the LLM
+tends to pick the organ-specific condition. A study that uses CCSR should use AHRQ's file directly,
+since it is free and exact; the LLM result matters for the many vocabularies that have **no**
+official grouping file.""")]
     C += [code("""# By body system (first 3 letters of the CCSR code): where does the LLM disagree most?
 dx["system"] = dx.ccsr_gold.str[:3]
 dx["llm_ok"] = dx.llm == dx.ccsr_gold
 dx.groupby("system").agg(codes=("llm_ok", "size"), llm_accuracy=("llm_ok", "mean")).sort_values("codes", ascending=False).round(2).head(15)""")]
+    C += [md("""## Summary
+
+| Task | LLM | Baseline | Verdict |
+|---|---|---|---|
+| Drug string -> class (strict) | ~94% | keywords ~93% | tie: most drug strings are easy |
+| Drug string -> class (lenient) | ~98% | keywords ~95% | LLM ahead; keyword errors are substring and brand-name bugs |
+| ICD-10 description -> CCSR (strict) | ~81% | TF-IDF ~39% | LLM clearly better: needs medical knowledge |
+| Cohort (definition 2) | 27 | 27 (gold 27) | unchanged |
+| Cohort (definition 3) | 2 | 2 (gold 5) | text cannot see the NDC that says "Lantus" |
+
+1. **Validate against a reference, then read the disagreements.** Half of what looked like LLM
+   errors on drugs were the reference being coarse (ATC is per ingredient, not per product).
+2. **Beat a baseline before claiming a win.** On drug names, keywords tie; on diagnosis grouping the
+   LLM wins by 40 points.
+3. **Prefer structured codes when they exist.** Text normalization is for the fields that have none.""")]
     return C
 
 

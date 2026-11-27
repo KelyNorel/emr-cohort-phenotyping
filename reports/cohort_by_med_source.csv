@@ -1,0 +1,4 @@
+,def1_codes_only,def2_codes_evidence,def3_evidence_no_code,excluded
+RxNav gold (NDC),34,27,5,1
+LLM (drug string),34,27,2,1
+keyword baseline,34,27,2,1

@@ -3,16 +3,21 @@ import duckdb
 import pandas as pd
 
 from .db import run_sql
-from .drug_classes import DIABETES_MED_CLASSES, INSULIN_CLASSES, atcs_to_classes, insulin_action
+from .drug_classes import DIABETES_MED_CLASSES, INSULIN_CLASSES, atc_to_class, atcs_to_classes, insulin_action
 from .rxnav import lookup_ndcs, rxcui_names
 
 LAB_ITEMIDS = {"hba1c": [50852], "glucose": [50931, 50809], "creatinine": [50912], "hcg": [51085, 52720, 51637]}
 
 
-def gold_ndc_classes(con: duckdb.DuckDBPyConnection, verbose: bool = False) -> dict[str, set[str]]:
+def gold_ndc_classes(con: duckdb.DuckDBPyConnection, verbose: bool = False,
+                     all_uses: bool = False) -> dict[str, set[str]]:
     """NDC -> set of drug classes (the 'gold' medication labels).
     ATC classes come from RxNav (cached). For insulin products the action (rapid vs basal) is taken
-    from the RxNorm product name instead, because ATC gives human insulin every action code."""
+    from the RxNorm product name instead, because ATC gives human insulin every action code.
+    all_uses=False keeps only named classes (a drug with any cardiometabolic ATC code is that class).
+    all_uses=True keeps every use of the ingredient, 'other' included: ATC is assigned per
+    ingredient, so topical lidocaine also carries the antiarrhythmic code C01BB and ibuprofen the
+    cardiac code C01EB. Used for lenient scoring in Part 3."""
     ndcs = [r[0] for r in con.execute(
         "select distinct ndc from prescriptions where ndc is not null and length(ndc) = 11").fetchall()]
     ndc_atc = lookup_ndcs(ndcs, verbose=verbose)
@@ -24,7 +29,7 @@ def gold_ndc_classes(con: duckdb.DuckDBPyConnection, verbose: bool = False) -> d
     for ndc, atcs in ndc_atc.items():
         if not atcs:
             continue
-        cls = atcs_to_classes(atcs)
+        cls = {atc_to_class(a) for a in atcs} if all_uses else atcs_to_classes(atcs)
         if cls & INSULIN_CLASSES:
             insulin_ndcs[ndc] = ndc_rxcui[ndc]
         out[ndc] = cls

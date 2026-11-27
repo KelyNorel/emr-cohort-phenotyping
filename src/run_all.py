@@ -41,7 +41,7 @@ def main() -> None:
         print("No ANTHROPIC_API_KEY and no LLM cache: skipping Part 3.")
         return
     from .llm_features import llm_ccsr, llm_drug_classes
-    gold = drug_gold_table(con, ndc_cls)
+    gold = drug_gold_table(con, ndc_cls, gold_ndc_classes(con, all_uses=True))
     llm = llm_drug_classes(gold.drug.tolist())
     gold["llm"], gold["keyword"] = gold.drug.map(llm), gold.drug.map(keyword_drug_class)
     acc = score_drugs(gold)

@@ -5,14 +5,21 @@ from .cohort import build_cohorts, build_rx_class, definition_counts
 from .drug_classes import DIABETES_MED_CLASSES, OTHER
 
 
-def drug_gold_table(con, ndc_classes: dict[str, set[str]]) -> pd.DataFrame:
+def drug_gold_table(con, ndc_classes: dict[str, set[str]],
+                    ndc_all_uses: dict[str, set[str]] | None = None) -> pd.DataFrame:
     """One row per distinct drug string that has at least one RxNav-classified NDC.
-    gold = union of the classes of all its NDCs; n_orders = how often the string is ordered."""
+    gold    = union of the (named) classes of all its NDCs: the strict label.
+    lenient = gold plus every other ATC use of the same ingredients, 'other' included (see
+              gold_ndc_classes(all_uses=True)): accepts e.g. 'other' for topical lidocaine.
+    n_orders = how often the string is ordered."""
     rx = con.execute("select drug, ndc from prescriptions where drug is not null").df()
     rx["cls"] = rx.ndc.map(ndc_classes)
+    rx["all"] = rx.ndc.map(ndc_all_uses or {})
     n_orders = rx.groupby("drug").size()
     rx = rx.dropna(subset=["cls"])
-    gold = rx.groupby("drug").cls.agg(lambda s: set().union(*s)).rename("gold").reset_index()
+    union = lambda s: set().union(*[x for x in s if isinstance(x, set)])
+    gold = rx.groupby("drug").agg(gold=("cls", union), lenient=("all", union)).reset_index()
+    gold["lenient"] = [g | l for g, l in zip(gold.gold, gold.lenient)]
     gold["n_orders"] = gold.drug.map(n_orders)
     return gold.sort_values("n_orders", ascending=False).reset_index(drop=True)
 
@@ -26,19 +33,21 @@ def score_drugs(g: pd.DataFrame, methods=("llm", "keyword")) -> pd.DataFrame:
     dm = g.gold.map(lambda s: bool(s & (DIABETES_MED_CLASSES | {"insulin_rapid_short"})))
     rows = {}
     for m in methods:
-        ok = [_correct(p, s) for p, s in zip(g[m], g.gold)]
-        ok = pd.Series(ok, index=g.index)
+        ok = pd.Series([_correct(p, s) for p, s in zip(g[m], g.gold)], index=g.index)
+        ok_len = pd.Series([_correct(p, s) for p, s in zip(g[m], g.lenient)], index=g.index)
         rows[m] = {
-            "all strings": ok.mean(),
-            "named-class strings": ok[named].mean(),
-            "diabetes-drug strings": ok[dm].mean(),
-            "order-weighted (all)": (ok * g.n_orders).sum() / g.n_orders.sum(),
+            "strict: all strings": ok.mean(),
+            "strict: named-class strings": ok[named].mean(),
+            "strict: diabetes-drug strings": ok[dm].mean(),
+            "lenient: all strings": ok_len.mean(),
+            "errors (strict / lenient)": f"{int((~ok).sum())} / {int((~ok_len).sum())}",
             "unparsed / missing": g[m].isna().mean(),
         }
-    out = pd.DataFrame(rows).T.round(3)
-    out.attrs["n"] = {"all strings": len(g), "named-class strings": int(named.sum()), "diabetes-drug strings": int(dm.sum())}
-    out.columns = [f"{c} (n={out.attrs['n'][c]})" if c in out.attrs["n"] else c for c in out.columns]
-    return out
+    out = pd.DataFrame(rows).T
+    n = {"strict: all strings": len(g), "lenient: all strings": len(g),
+         "strict: named-class strings": int(named.sum()), "strict: diabetes-drug strings": int(dm.sum())}
+    out.columns = [f"{c} (n={n[c]})" if c in n else c for c in out.columns]
+    return out.map(lambda v: round(v, 3) if isinstance(v, float) else v)
 
 
 def confusion(g: pd.DataFrame, method: str) -> pd.DataFrame:
@@ -51,15 +60,28 @@ def confusion(g: pd.DataFrame, method: str) -> pd.DataFrame:
     return pd.crosstab(pd.Series(first, name="gold"), pd.Series(pred.values, name=method))
 
 
-def errors(g: pd.DataFrame) -> pd.DataFrame:
-    """Strings the LLM or the keyword baseline got wrong, with both answers."""
+def errors(g: pd.DataFrame, lenient: bool = True) -> pd.DataFrame:
+    """Strings the LLM or the keyword baseline got wrong (lenient scoring by default: errors that
+    remain after accepting any ATC use of the ingredient), with both answers."""
+    col = "lenient" if lenient else "gold"
     e = g.copy()
-    e["llm_ok"] = [_correct(p, s) for p, s in zip(e.llm, e.gold)]
-    e["kw_ok"] = [_correct(p, s) for p, s in zip(e.keyword, e.gold)]
+    e["llm_ok"] = [_correct(p, s) for p, s in zip(e.llm, e[col])]
+    e["kw_ok"] = [_correct(p, s) for p, s in zip(e.keyword, e[col])]
     e = e[~e.llm_ok | ~e.kw_ok]
-    e["gold"] = e.gold.map(lambda s: ", ".join(sorted(s)))
-    return e[["drug", "n_orders", "gold", "llm", "llm_ok", "keyword", "kw_ok"]].sort_values(
+    for c in ["gold", "lenient"]:
+        e[c] = e[c].map(lambda s: ", ".join(sorted(s)))
+    return e[["drug", "n_orders", "gold", "lenient", "llm", "llm_ok", "keyword", "kw_ok"]].sort_values(
         ["llm_ok", "n_orders"], ascending=[True, False]).reset_index(drop=True)
+
+
+def reference_artifacts(g: pd.DataFrame) -> pd.DataFrame:
+    """Strings where the LLM misses the strict gold but matches another ATC use of the ingredient:
+    mostly the reference mapping, not the LLM, being wrong for this purpose."""
+    m = [not _correct(p, s) and _correct(p, l) for p, s, l in zip(g.llm, g.gold, g.lenient)]
+    e = g[m].copy()
+    for c in ["gold", "lenient"]:
+        e[c] = e[c].map(lambda s: ", ".join(sorted(s)))
+    return e[["drug", "n_orders", "gold", "lenient", "llm"]].reset_index(drop=True)
 
 
 def cohort_with(con, ndc_classes=None, drug_classes=None):

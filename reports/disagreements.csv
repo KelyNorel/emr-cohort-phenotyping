@@ -16,4 +16,4 @@ subject_id,diabetes_codes,max_hba1c,n_hba1c,days_glucose_ge200,diabetes_drugs,re
 10005348,,6.1,2,2,Insulin,evidence but no T2D code: meds: Insulin
 10004457,,5.4,2,0,Insulin,evidence but no T2D code: meds: Insulin
 10021118,,5.5,1,0,Insulin,evidence but no T2D code: meds: Insulin
-10023239,"E1165, E1010",10.9,4,9,Insulin,excluded (type 1 or gestational code)
+10023239,"E1010, E1165",10.9,4,9,Insulin,excluded (type 1 or gestational code)

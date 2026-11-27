@@ -7,3 +7,4 @@ __pycache__/
 data/raw/
 data/ref/
 data/*.duckdb
+data/cache/*.log

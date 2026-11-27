@@ -1,0 +1,141 @@
+icd_code,description,ccsr_gold,gold_desc,llm,llm_desc,lenient_ok
+K767,Hepatorenal syndrome,DIG019,Other specified and unspecified liver disease,GEN006,Other specified and unspecified diseases of kidney and ureters,False
+R161,"Splenomegaly, not elsewhere classified",SYM006,Abdominal pain and other digestive/abdomen signs and symptoms,BLD010,Other specified and unspecified hematologic conditions,False
+R159,Full incontinence of feces,SYM006,Abdominal pain and other digestive/abdomen signs and symptoms,DIG025,Other specified and unspecified gastrointestinal disorders,False
+R0902,Hypoxemia,SYM013,Respiratory signs and symptoms,RSP012,Respiratory failure; insufficiency; arrest,False
+R001,"Bradycardia, unspecified",SYM012,Circulatory signs and symptoms,CIR017,Cardiac dysrhythmias,False
+R000,"Tachycardia, unspecified",SYM012,Circulatory signs and symptoms,CIR017,Cardiac dysrhythmias,False
+N141,"Nephropathy induced by other drugs, medicaments and biological substances",INJ030,Drug induced or toxic related condition,GEN006,Other specified and unspecified diseases of kidney and ureters,False
+N12,"Tubulo-interstitial nephritis, not specified as acute or chronic",GEN004,Urinary tract infections,GEN001,Nephritis; nephrosis; renal sclerosis,False
+M7989,Other specified soft tissue disorders,MUS025,Other specified connective tissue disease,MUS026,Muscle disorders,False
+M7981,Nontraumatic hematoma of soft tissue,MUS025,Other specified connective tissue disease,BLD006,Coagulation and hemorrhagic disorders,False
+M797,Fibromyalgia,MUS025,Other specified connective tissue disease,MUS010,"Musculoskeletal pain, not low back pain",False
+M726,Necrotizing fasciitis,MUS025,Other specified connective tissue disease,SKN001,Skin and subcutaneous tissue infections,False
+M720,Palmar fascial fibromatosis [Dupuytren],MUS025,Other specified connective tissue disease,MUS009,Tendon and synovial disorders,False
+M719,"Bursopathy, unspecified",MUS025,Other specified connective tissue disease,MUS009,Tendon and synovial disorders,False
+R188,Other ascites,SYM006,Abdominal pain and other digestive/abdomen signs and symptoms,DIG025,Other specified and unspecified gastrointestinal disorders,False
+M7071,"Other bursitis of hip, right hip",MUS025,Other specified connective tissue disease,MUS009,Tendon and synovial disorders,False
+M5430,"Sciatica, unspecified side",MUS011,Spondylopathies/spondyloarthropathy (including infective),NVS017,Nerve and nerve root disorders,False
+M542,Cervicalgia,MUS011,Spondylopathies/spondyloarthropathy (including infective),MUS010,"Musculoskeletal pain, not low back pain",False
+M533,"Sacrococcygeal disorders, not elsewhere classified",MUS011,Spondylopathies/spondyloarthropathy (including infective),MUS028,Other specified bone disease and musculoskeletal deformities,False
+M5030,"Other cervical disc degeneration, unspecified cervical region",MUS011,Spondylopathies/spondyloarthropathy (including infective),MUS028,Other specified bone disease and musculoskeletal deformities,False
+M4856XA,"Collapsed vertebra, not elsewhere classified, lumbar region, initial encounter for fracture",MUS016,"Stress fracture, initial encounter",MUS014,"Pathological fracture, initial encounter",False
+M4854XA,"Collapsed vertebra, not elsewhere classified, thoracic region, initial encounter for fracture",MUS016,"Stress fracture, initial encounter",MUS014,"Pathological fracture, initial encounter",False
+L299,"Pruritus, unspecified",SKN002,Other specified inflammatory condition of skin,SYM014,Skin/Subcutaneous signs and symptoms,False
+L281,Prurigo nodularis,SKN002,Other specified inflammatory condition of skin,SKN007,Other specified and unspecified skin disorders,False
+L271,Localized skin eruption due to drugs and medicaments taken internally,SKN002,Other specified inflammatory condition of skin,INJ030,Drug induced or toxic related condition,False
+L0591,Pilonidal cyst without abscess,SKN001,Skin and subcutaneous tissue infections,SKN007,Other specified and unspecified skin disorders,False
+Z981,Arthrodesis status,FAC009,"Implant, device or graft related encounter",FAC025,Other specified status,False
+K7581,Nonalcoholic steatohepatitis (NASH),DIG023,Noninfectious hepatitis,DIG019,Other specified and unspecified liver disease,False
+K635,Polyp of colon,NEO073,Benign neoplasms,DIG025,Other specified and unspecified gastrointestinal disorders,False
+M549,"Dorsalgia, unspecified",MUS010,"Musculoskeletal pain, not low back pain",MUS038,Low back pain,False
+R197,"Diarrhea, unspecified",SYM006,Abdominal pain and other digestive/abdomen signs and symptoms,DIG022,Noninfectious gastroenteritis,False
+R200,Anesthesia of skin,SYM014,Skin/Subcutaneous signs and symptoms,SYM015,General sensation/perception signs and symptoms,False
+R410,"Disorientation, unspecified",SYM010,Nervous system signs and symptoms,SYM008,Symptoms of mental and substance use conditions,False
+Z980,Intestinal bypass and anastomosis status,FAC009,"Implant, device or graft related encounter",FAC025,Other specified status,False
+Z961,Presence of intraocular lens,FAC009,"Implant, device or graft related encounter",FAC025,Other specified status,False
+Z95820,Peripheral vascular angioplasty status with implants and grafts,CIR026,Peripheral and visceral vascular disease,FAC025,Other specified status,False
+Z933,Colostomy status,FAC025,Other specified status,FAC022,Acquired absence of limb or organ,False
+Z9282,Status post administration of tPA (rtPA) in a different facility within the last 24 hours prior to admission to current facility,FAC030,Personal history of other disease,FAC025,Other specified status,False
+Z923,Personal history of irradiation,FAC027,Personal history of malignant neoplasm,FAC025,Other specified status,False
+Z9114,Patients other noncompliance with medication regimen,FAC025,Other specified status,FAC020,Lifestyle/life management factors,False
+Z91128,Patients intentional underdosing of medication regimen for other reason,FAC025,Other specified status,INJ029,"Underdosing of drugs and medicaments, initial encounter",False
+Z720,Tobacco use,FAC020,Lifestyle/life management factors,MBD024,Tobacco-related disorders,False
+Z6829,"Body mass index [BMI] 29.0-29.9, adult",FAC025,Other specified status,END009,Obesity or elevated BMI,False
+Z6826,"Body mass index [BMI] 26.0-26.9, adult",FAC025,Other specified status,END009,Obesity or elevated BMI,False
+Z681,"Body mass index [BMI] 19.9 or less, adult",FAC025,Other specified status,FAC031,Cachexia and low BMI,False
+Z5309,Procedure and treatment not carried out because of other contraindication,FAC025,Other specified status,FAC012,Other specified encounters and counseling,False
+Z515,Encounter for palliative care,FAC010,Other aftercare encounter,FAC012,Other specified encounters and counseling,False
+Z23,Encounter for immunization,FAC016,"Exposure, encounters, screening or contact with infectious disease",FAC005,Encounter for prophylactic measures (excludes immunization),False
+Y842,"Radiological procedure and radiotherapy as the cause of abnormal reaction of the patient, or of later complication, without mention of misadventure at the time of the procedure",EXT025,"External cause codes: complications of medical and surgical care, initial encounter",INJ037,"Complication of other surgical or medical care, injury, initial encounter",False
+X58XXXA,"Exposure to other specified factors, initial encounter",EXT019,External cause codes: unspecified mechanism,INJ021,"Effect of other external causes, initial encounter",False
+V8609XS,"Driver of other special all-terrain or other off-road motor vehicle injured in traffic accident, sequela",EXT030,External cause codes: sequela,INJ073,"Injury, sequela",False
+T8242XA,"Displacement of vascular dialysis catheter, initial encounter",INJ033,"Complication of cardiovascular device, implant or graft, initial encounter",INJ034,"Complication of genitourinary device, implant or graft, initial encounter",False
+T81718A,"Complication of other artery following a procedure, not elsewhere classified, initial encounter",INJ037,"Complication of other surgical or medical care, injury, initial encounter",CIR038,Postprocedural or postoperative circulatory system complication,False
+T80219A,"Unspecified infection due to central venous catheter, initial encounter",INJ037,"Complication of other surgical or medical care, injury, initial encounter",INJ033,"Complication of cardiovascular device, implant or graft, initial encounter",False
+S3730XA,"Unspecified injury of urethra, initial encounter",INJ010,"Internal organ injury, initial encounter",INJ027,Other unspecified injury,False
+R7881,Bacteremia,SYM017,Abnormal findings without diagnosis,INF002,Septicemia,False
+R680,"Hypothermia, not associated with low environmental temperature",SYM016,Other general signs and symptoms,INJ021,"Effect of other external causes, initial encounter",False
+R627,Adult failure to thrive,SYM016,Other general signs and symptoms,SYM007,Malaise and fatigue,False
+R61,Generalized hyperhidrosis,SYM016,Other general signs and symptoms,SYM014,Skin/Subcutaneous signs and symptoms,False
+R5084,Febrile nonhemolytic transfusion reaction,SYM002,Fever,INJ037,"Complication of other surgical or medical care, injury, initial encounter",False
+R490,Dysphonia,SYM016,Other general signs and symptoms,SYM013,Respiratory signs and symptoms,False
+R488,Other symbolic dysfunctions,SYM010,Nervous system signs and symptoms,MBD014,Neurodevelopmental disorders,False
+K284,Chronic or unspecified gastrojejunal ulcer with hemorrhage,DIG021,Gastrointestinal hemorrhage,DIG005,Gastroduodenal ulcer,False
+K264,Chronic or unspecified duodenal ulcer with hemorrhage,DIG021,Gastrointestinal hemorrhage,DIG005,Gastroduodenal ulcer,False
+Z9884,Bariatric surgery status,FAC009,"Implant, device or graft related encounter",FAC025,Other specified status,False
+J910,Malignant pleural effusion,NEO074,Conditions due to neoplasm or the treatment of neoplasm,NEO070,Secondary malignancies,False
+D471,Chronic myeloproliferative disease,NEO072,Neoplasms of unspecified nature or uncertain behavior,BLD010,Other specified and unspecified hematologic conditions,False
+D472,Monoclonal gammopathy,NEO072,Neoplasms of unspecified nature or uncertain behavior,BLD010,Other specified and unspecified hematologic conditions,False
+H04123,Dry eye syndrome of bilateral lacrimal glands,EYE008,Oculofacial plastics and orbital conditions,EYE001,Cornea and external disease,False
+D61818,Other pancytopenia,BLD003,Aplastic anemia,BLD010,Other specified and unspecified hematologic conditions,False
+F449,"Dissociative and conversion disorder, unspecified",MBD007,Trauma- and stressor-related disorders,MBD011,Somatic disorders,False
+F447,Conversion disorder with mixed symptom presentation,MBD007,Trauma- and stressor-related disorders,MBD011,Somatic disorders,False
+C946,"Myelodysplastic disease, not elsewhere classified",NEO064,Leukemia - all other types,NEO068,Myelodysplastic syndrome (MDS),False
+E8339,Other disorders of phosphorus metabolism,END016,Other specified and unspecified nutritional and metabolic disorders,END011,Fluid and electrolyte disorders,False
+E162,"Hypoglycemia, unspecified",END015,Other specified and unspecified endocrine disorders,END016,Other specified and unspecified nutritional and metabolic disorders,False
+D630,Anemia in neoplastic disease,BLD003,Aplastic anemia,BLD010,Other specified and unspecified hematologic conditions,False
+D631,Anemia in chronic kidney disease,BLD003,Aplastic anemia,BLD010,Other specified and unspecified hematologic conditions,False
+D638,Anemia in other chronic diseases classified elsewhere,BLD003,Aplastic anemia,BLD010,Other specified and unspecified hematologic conditions,False
+D649,"Anemia, unspecified",BLD003,Aplastic anemia,BLD010,Other specified and unspecified hematologic conditions,False
+D869,"Sarcoidosis, unspecified",BLD008,Immunity disorders,RSP016,Other specified and unspecified lower respiratory disease,False
+E222,Syndrome of inappropriate secretion of antidiuretic hormone,END013,Pituitary disorders,END015,Other specified and unspecified endocrine disorders,False
+I4581,Long QT syndrome,CIR016,Conduction disorders,CIR017,Cardiac dysrhythmias,False
+C7B8,Other secondary neuroendocrine tumors,NEO066,Malignant neuroendocrine tumors,NEO070,Secondary malignancies,False
+I69322,Dysarthria following cerebral infarction,CIR025,Sequela of cerebral infarction and other cerebrovascular disease,NVS022,Sequela of specified nervous system conditions,False
+J810,Acute pulmonary edema,RSP016,Other specified and unspecified lower respiratory disease,CIR019,Heart failure,False
+I9581,Postprocedural hypotension,CIR031,Hypotension,CIR038,Postprocedural or postoperative circulatory system complication,False
+I871,Compression of vein,CIR036,Postthrombotic syndrome and venous insufficiency/hypertension,CIR039,Other specified diseases of veins and lymphatics,False
+I81,Portal vein thrombosis,CIR033,Acute phlebitis; thrombophlebitis and thromboembolism,CIR030,Aortic and peripheral arterial embolism or thrombosis,False
+I5181,Takotsubo syndrome,CIR015,Other and ill-defined heart disease,CIR005,Myocarditis and cardiomyopathy,False
+I69893,Ataxia following other cerebrovascular disease,CIR025,Sequela of cerebral infarction and other cerebrovascular disease,NVS022,Sequela of specified nervous system conditions,False
+I69392,Facial weakness following cerebral infarction,CIR025,Sequela of cerebral infarction and other cerebrovascular disease,NVS022,Sequela of specified nervous system conditions,False
+I69391,Dysphagia following cerebral infarction,CIR025,Sequela of cerebral infarction and other cerebrovascular disease,NVS022,Sequela of specified nervous system conditions,False
+I7789,Other specified disorders of arteries and arterioles,CIR032,Other specified and unspecified circulatory disease,CIR026,Peripheral and visceral vascular disease,False
+I69351,Hemiplegia and hemiparesis following cerebral infarction affecting right dominant side,CIR025,Sequela of cerebral infarction and other cerebrovascular disease,NVS022,Sequela of specified nervous system conditions,False
+I69344,Monoplegia of lower limb following cerebral infarction affecting left non-dominant side,CIR025,Sequela of cerebral infarction and other cerebrovascular disease,NVS022,Sequela of specified nervous system conditions,False
+I69354,Hemiplegia and hemiparesis following cerebral infarction affecting left non-dominant side,CIR025,Sequela of cerebral infarction and other cerebrovascular disease,NVS022,Sequela of specified nervous system conditions,False
+E1121,Type 2 diabetes mellitus with diabetic nephropathy,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+Y040XXA,"Assault by unarmed brawl or fight, initial encounter",EXT016,External cause codes: struck by; against; initial encounter,EXT022,"External cause codes: intent of injury, assault",True
+E1010,Type 1 diabetes mellitus with ketoacidosis without coma,END003,Diabetes mellitus with complication,END004,"Diabetes mellitus, Type 1",True
+E0865,Diabetes mellitus due to underlying condition with hyperglycemia,END003,Diabetes mellitus with complication,END006,"Diabetes mellitus, due to underlying condition, drug or chemical induced, or other specified type",True
+Z45018,Encounter for adjustment and management of other part of cardiac pacemaker,CIR016,Conduction disorders,FAC009,"Implant, device or graft related encounter",True
+B3749,Other urogenital candidiasis,GEN004,Urinary tract infections,INF004,Fungal infections,True
+D702,Other drug-induced agranulocytosis,INJ030,Drug induced or toxic related condition,BLD007,Diseases of white blood cells,True
+Z953,Presence of xenogenic heart valve,CIR003,Nonrheumatic and unspecified valve disorders,FAC009,"Implant, device or graft related encounter",True
+Z951,Presence of aortocoronary bypass graft,CIR011,Coronary atherosclerosis and other heart disease,FAC009,"Implant, device or graft related encounter",True
+B441,Other pulmonary aspergillosis,RSP016,Other specified and unspecified lower respiratory disease,INF004,Fungal infections,True
+Z950,Presence of cardiac pacemaker,CIR016,Conduction disorders,FAC009,"Implant, device or graft related encounter",True
+E1122,Type 2 diabetes mellitus with diabetic chronic kidney disease,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+B59,Pneumocystosis,RSP002,Pneumonia (except that caused by tuberculosis),INF004,Fungal infections,True
+Z955,Presence of coronary angioplasty implant and graft,CIR011,Coronary atherosclerosis and other heart disease,FAC009,"Implant, device or graft related encounter",True
+Z952,Presence of prosthetic heart valve,CIR003,Nonrheumatic and unspecified valve disorders,FAC009,"Implant, device or graft related encounter",True
+E1136,Type 2 diabetes mellitus with diabetic cataract,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+E1165,Type 2 diabetes mellitus with hyperglycemia,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+T8119XA,"Other postprocedural shock, initial encounter",INJ037,"Complication of other surgical or medical care, injury, initial encounter",SYM003,Shock,True
+K5791,"Diverticulosis of intestine, part unspecified, without perforation or abscess with bleeding",DIG013,Diverticulosis and diverticulitis,DIG021,Gastrointestinal hemorrhage,True
+I8511,Secondary esophageal varices with bleeding,CIR039,Other specified diseases of veins and lymphatics,DIG021,Gastrointestinal hemorrhage,True
+I70262,"Atherosclerosis of native arteries of extremities with gangrene, left leg",CIR026,Peripheral and visceral vascular disease,CIR028,Gangrene,True
+L930,Discoid lupus erythematosus,SKN002,Other specified inflammatory condition of skin,MUS024,Systemic lupus erythematosus and connective tissue disorders,True
+I427,Cardiomyopathy due to drug and external agent,INJ030,Drug induced or toxic related condition,CIR005,Myocarditis and cardiomyopathy,True
+I255,Ischemic cardiomyopathy,CIR011,Coronary atherosclerosis and other heart disease,CIR005,Myocarditis and cardiomyopathy,True
+I132,"Hypertensive heart and chronic kidney disease with heart failure and with stage 5 chronic kidney disease, or end stage renal disease",GEN003,Chronic kidney disease,CIR008,Hypertension with complications and secondary hypertension,True
+I130,"Hypertensive heart and chronic kidney disease with heart failure and stage 1 through stage 4 chronic kidney disease, or unspecified chronic kidney disease",CIR019,Heart failure,CIR008,Hypertension with complications and secondary hypertension,True
+I129,"Hypertensive chronic kidney disease with stage 1 through stage 4 chronic kidney disease, or unspecified chronic kidney disease",GEN003,Chronic kidney disease,CIR008,Hypertension with complications and secondary hypertension,True
+M8008XA,"Age-related osteoporosis with current pathological fracture, vertebra(e), initial encounter for fracture",MUS013,Osteoporosis,MUS014,"Pathological fracture, initial encounter",True
+I120,Hypertensive chronic kidney disease with stage 5 chronic kidney disease or end stage renal disease,GEN003,Chronic kidney disease,CIR008,Hypertension with complications and secondary hypertension,True
+E1140,"Type 2 diabetes mellitus with diabetic neuropathy, unspecified",END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+I110,Hypertensive heart disease with heart failure,CIR019,Heart failure,CIR008,Hypertension with complications and secondary hypertension,True
+E119,Type 2 diabetes mellitus without complications,END002,Diabetes mellitus without complication,END005,"Diabetes mellitus, Type 2",True
+E118,Type 2 diabetes mellitus with unspecified complications,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+E1169,Type 2 diabetes mellitus with other specified complication,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+J95851,Ventilator associated pneumonia,RSP017,Postprocedural or postoperative respiratory system complication,RSP002,Pneumonia (except that caused by tuberculosis),True
+E11649,Type 2 diabetes mellitus with hypoglycemia without coma,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+E11628,Type 2 diabetes mellitus with other skin complications,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+E11622,Type 2 diabetes mellitus with other skin ulcer,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+E11621,Type 2 diabetes mellitus with foot ulcer,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+E1152,Type 2 diabetes mellitus with diabetic peripheral angiopathy with gangrene,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+E1151,Type 2 diabetes mellitus with diabetic peripheral angiopathy without gangrene,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+E1142,Type 2 diabetes mellitus with diabetic polyneuropathy,END003,Diabetes mellitus with complication,END005,"Diabetes mellitus, Type 2",True
+G893,Neoplasm related pain (acute) (chronic),NEO074,Conditions due to neoplasm or the treatment of neoplasm,NVS019,Nervous system pain and pain syndromes,True
+B370,Candidal stomatitis,DIG003,Diseases of mouth; excluding dental,INF004,Fungal infections,True

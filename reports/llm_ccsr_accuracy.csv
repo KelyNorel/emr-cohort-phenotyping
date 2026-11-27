@@ -1,0 +1,3 @@
+,strict (default category) (n=734),lenient (any assigned category) (n=734),unparsed / missing
+llm,0.809,0.869,0.0
+tfidf,0.387,0.417,0.0

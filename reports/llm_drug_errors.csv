@@ -1,0 +1,28 @@
+drug,n_orders,gold,lenient,llm,llm_ok,keyword,kw_ok
+Methadone,10,other,other,opioid,False,opioid,False
+HYDROcodone-Acetaminophen (5mg-325mg),8,other,other,opioid,False,opioid,False
+Rifaximin,7,other,other,antibacterial,False,other,True
+Hydrocodone-Acetaminophen (5mg-500mg),4,other,other,opioid,False,opioid,False
+Sotalol,2,beta_blocker,beta_blocker,antiarrhythmic_cardiac_glycoside,False,antiarrhythmic_cardiac_glycoside,False
+rifAXIMin,2,other,other,antibacterial,False,other,True
+Hydrocodone-Acetaminophen (5mg-325mg),2,other,other,opioid,False,opioid,False
+Hydrocodone-Acetaminophen,1,other,other,opioid,False,opioid,False
+Guaifenesin-CODEINE Phosphate,1,other,other,opioid,False,opioid,False
+Sulfameth/Trimethoprim DS,13,antibacterial,antibacterial,antibacterial,True,other,False
+Sulfameth/Trimethoprim SS,8,antibacterial,antibacterial,antibacterial,True,other,False
+Nystatin Oral Suspension,8,other,other,other,True,statin,False
+Nystatin Cream,5,other,other,other,True,statin,False
+AcetaZOLamide Sodium,4,other,other,other,True,diuretic,False
+Nystatin-Triamcinolone Cream,3,other,other,other,True,statin,False
+NexIUM,3,proton_pump_inhibitor,proton_pump_inhibitor,proton_pump_inhibitor,True,other,False
+Tigecycline,3,antibacterial,antibacterial,antibacterial,True,other,False
+Cephalexin,3,antibacterial,antibacterial,antibacterial,True,other,False
+Tricor,2,other_lipid_lowering,other_lipid_lowering,other_lipid_lowering,True,other,False
+AcetaZOLamide,2,other,other,other,True,diuretic,False
+quiniDINE Gluconate E.R.,1,antiarrhythmic_cardiac_glycoside,antiarrhythmic_cardiac_glycoside,antiarrhythmic_cardiac_glycoside,True,other,False
+Avapro,1,arb,arb,arb,True,other,False
+Trimethoprim,1,antibacterial,antibacterial,antibacterial,True,other,False
+Lidocaine-Prilocaine,1,antiarrhythmic_cardiac_glycoside,"antiarrhythmic_cardiac_glycoside, other",other,True,ace_inhibitor,False
+Nystatin,1,other,other,other,True,statin,False
+Digox,1,antiarrhythmic_cardiac_glycoside,antiarrhythmic_cardiac_glycoside,antiarrhythmic_cardiac_glycoside,True,other,False
+Dofetilide,1,antiarrhythmic_cardiac_glycoside,antiarrhythmic_cardiac_glycoside,antiarrhythmic_cardiac_glycoside,True,other,False
