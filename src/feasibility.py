@@ -36,6 +36,11 @@ def criteria(df: pd.DataFrame, definition: str) -> list[tuple[str, pd.Series]]:
     elif definition == "def2":
         start = df.t2d_code & df.any_evidence
         label = "T2D, def 2: code + evidence"
+    elif definition == "any":
+        # Definition 1 plus definition 3: a T2D code OR (HbA1c >= 6.5% or a diabetes drug).
+        # What a site gets if it also screens the labs/meds of patients nobody coded.
+        start = df.t2d_code | df.hba1c_ge65 | df.diabetes_med
+        label = "T2D, code OR evidence (def 1 + def 3)"
     else:
         raise ValueError(definition)
     return [
@@ -64,29 +69,45 @@ def funnel(steps: list[tuple[str, pd.Series]]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def compare_funnels(df: pd.DataFrame) -> pd.DataFrame:
-    a, b = funnel(criteria(df, "def1")), funnel(criteria(df, "def2"))
-    out = a[["step", "remaining"]].rename(columns={"remaining": "def 1: codes only"})
-    out["def 2: codes + evidence"] = b["remaining"].values
+SERIES = {"def1": "def 1: codes only", "def2": "def 2: codes + evidence", "any": "code OR evidence (def 1 + 3)"}
+# Categorical slots 1-3 of the dataviz reference palette (blue, orange, aqua), validated for CVD.
+COLORS = {"def1": "#2a78d6", "def2": "#eb6834", "any": "#1baf7a"}
+
+
+def compare_funnels(df: pd.DataFrame, definitions=("def1", "def2", "any")) -> pd.DataFrame:
+    out = None
+    for d in definitions:
+        f = funnel(criteria(df, d))
+        if out is None:
+            out = f[["step"]].copy()
+        out[SERIES[d]] = f["remaining"].values
     out.loc[1, "step"] = "T2D by definition"
     return out
 
 
 def plot_funnels(table: pd.DataFrame, path=None):
-    """Side-by-side horizontal bars, one row per criterion, both definitions."""
-    fig, ax = plt.subplots(figsize=(8, 4.2))
-    y = range(len(table))[::-1]
-    h = 0.38
-    cols = [("def 1: codes only", "#8da0cb"), ("def 2: codes + evidence", "#1b4f72")]
-    for i, (c, color) in enumerate(cols):
-        ys = [v + (h / 2 if i == 0 else -h / 2) for v in y]
-        ax.barh(ys, table[c], height=h, color=color, label=c)
-        for yy, v in zip(ys, table[c]):
-            ax.text(v + 0.8, yy, str(v), va="center", fontsize=8)
-    ax.set_yticks(list(y), table.step, fontsize=9)
-    ax.set_xlabel("patients remaining (of 100 demo patients)")
-    ax.set_title("Feasibility funnel: the starting T2D definition changes the final count", fontsize=10)
+    """Grouped horizontal bars, one group per criterion. Values are labeled only on the two rows
+    that carry the story (where the definitions start and where they end)."""
+    series = [c for c in table.columns if c != "step"]
+    keys = [k for k, v in SERIES.items() if v in series]
+    fig, ax = plt.subplots(figsize=(8.5, 5))
+    n = len(series)
+    h = 0.8 / n
+    rows = list(range(len(table)))[::-1]
+    label_rows = {1, len(table) - 1}
+    for i, (c, k) in enumerate(zip(series, keys)):
+        ys = [r + 0.4 - h * (i + 0.5) for r in rows]
+        ax.barh(ys, table[c], height=h * 0.85, color=COLORS[k], label=c)
+        for j, (yy, v) in enumerate(zip(ys, table[c])):
+            if j in label_rows:
+                ax.text(v + 0.8, yy, str(v), va="center", fontsize=8, color="#333333")
+    ax.set_yticks(rows, table.step, fontsize=9)
+    ax.set_xlabel("patients remaining (of 100 demo patients)", fontsize=9, color="#555555")
+    ax.set_title("Feasibility funnel for a hypothetical T2D study, by starting definition", fontsize=10, loc="left")
     ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["left", "bottom"]].set_color("#bbbbbb")
+    ax.tick_params(colors="#555555")
+    ax.grid(axis="x", color="#eeeeee"); ax.set_axisbelow(True)
     ax.legend(frameon=False, fontsize=8, loc="lower right")
     fig.tight_layout()
     if path:

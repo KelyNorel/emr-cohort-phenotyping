@@ -256,8 +256,9 @@ CONSORT-style flow diagram).
 | 6 | No dialysis / end-stage renal disease | same reason, and very different patients |
 | 7 | Not pregnant | safety |
 
-The funnel is run **twice**: starting from definition 1 (codes only) and definition 2 (codes +
-evidence) from notebook 1. The point: the starting definition changes the final count.
+The funnel is run from three starting points: definition 1 (codes only), definition 2 (codes +
+evidence) and "code OR evidence" (definition 1 plus definition 3 from notebook 1, i.e. also
+screening patients nobody coded). The question: does the starting definition change the final count?
 
 **Counts are from 100 demo patients. The method is what matters, not the numbers.**""")]
     C += [code(SETUP)]
@@ -299,11 +300,31 @@ Definition 1 first, with how many patients each step removes:""")]
     C += [code("""funnel(criteria(df, "def1"))""")]
     C += [code("""funnel(criteria(df, "def2"))""")]
 
-    C += [md("""## 2.4 Definition 1 vs definition 2""")]
+    C += [md("""## 2.4 Three starting definitions side by side""")]
     C += [code("""cmp = compare_funnels(df)
 cmp.to_csv(REPORTS / "feasibility_funnel.csv", index=False)
 plot_funnels(cmp, FIGURES / "feasibility_funnel.png");
 cmp""")]
+    C += [md("""**Reading the funnel.**
+
+- **Definitions 1 and 2 start 20% apart (35 vs 28) and end at the same number.** That is not a
+  bug: the HbA1c 7.0-10.5% criterion *is* lab evidence of diabetes, so everyone who passes it
+  already satisfies definition 2's evidence requirement. Once a protocol has a lab entry
+  criterion that implies the diagnosis, the code-vs-evidence choice stops mattering for the final
+  count. It still matters for everything before that step: the screening workload (how many charts
+  a site reviews) and the reported attrition at each step, which reviewers of a feasibility report
+  read closely.
+- **Where the definition does change the final count is in who gets screened at all.** Starting
+  from "code OR evidence" adds patients with a diabetic HbA1c but no diabetes code. Here one of
+  them survives every criterion (10 eligible instead of 9, +11%): the 26-year-old trauma patient
+  with HbA1c 7.1% from notebook 1. A codes-only site query would never find her. (One HbA1c during
+  an acute admission is not a diagnosis, so in a real study she would be a "confirm at screening"
+  candidate, not an enrollee.)
+- **The HbA1c step removes the most people**, and mostly because HbA1c was **never measured**
+  (next table). In inpatient data, missing tests are the main reason for attrition, not values out
+  of range. A real feasibility study would pull outpatient labs or plan a screening visit.
+- **eGFR >= 30 removes the dialysis patients before the dialysis step does**, so the dialysis
+  criterion removes nobody: the order of criteria changes the "removed" column, never the final count.""")]
     C += [md("""## 2.5 Which criterion bites hardest?
 
 Among patients with a T2D code, why do people fail the HbA1c step? (missing vs out of range)""")]
@@ -315,6 +336,10 @@ pd.Series({
     "latest HbA1c > 10.5": (d.latest_hba1c > 10.5).sum(),
     "eGFR < 30 among them": (d.egfr < 30).sum(),
 }).rename("patients").to_frame()""")]
+    C += [md("""Who are the patients that only the "code OR evidence" start finds?""")]
+    C += [code("""steps_any = criteria(df, "any")
+keep = pd.concat([m.fillna(False).astype(bool) for _, m in steps_any], axis=1).all(axis=1)
+df.loc[keep & ~df.t2d_code, ["subject_id", "anchor_age", "gender", "latest_hba1c", "egfr", "diabetes_drugs"]].round(1)""")]
     return C
 
 

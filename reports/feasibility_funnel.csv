@@ -1,0 +1,9 @@
+step,def 1: codes only,def 2: codes + evidence,code OR evidence (def 1 + 3)
+All patients,100,100,100
+T2D by definition,35,28,40
+Adult (age >= 18),35,28,40
+No type 1 or gestational DM,34,27,39
+HbA1c 7.0-10.5% (latest),12,12,13
+eGFR >= 30 (latest creatinine),9,9,10
+No dialysis / ESRD,9,9,10
+Not pregnant,9,9,10
