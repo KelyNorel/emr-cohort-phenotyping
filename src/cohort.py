@@ -3,14 +3,35 @@ import duckdb
 import pandas as pd
 
 from .db import run_sql
-from .drug_classes import DIABETES_MED_CLASSES, atcs_to_classes
+from .drug_classes import DIABETES_MED_CLASSES, INSULIN_CLASSES, atcs_to_classes, insulin_action
+from .rxnav import lookup_ndcs, rxcui_names
 
 LAB_ITEMIDS = {"hba1c": [50852], "glucose": [50931, 50809], "creatinine": [50912], "hcg": [51085, 52720, 51637]}
 
 
-def gold_ndc_classes(ndc_atc: dict[str, list[str]]) -> dict[str, set[str]]:
-    """NDC -> set of drug classes, from the RxNav ATC codes."""
-    return {ndc: atcs_to_classes(atcs) for ndc, atcs in ndc_atc.items() if atcs}
+def gold_ndc_classes(con: duckdb.DuckDBPyConnection, verbose: bool = False) -> dict[str, set[str]]:
+    """NDC -> set of drug classes (the 'gold' medication labels).
+    ATC classes come from RxNav (cached). For insulin products the action (rapid vs basal) is taken
+    from the RxNorm product name instead, because ATC gives human insulin every action code."""
+    ndcs = [r[0] for r in con.execute(
+        "select distinct ndc from prescriptions where ndc is not null and length(ndc) = 11").fetchall()]
+    ndc_atc = lookup_ndcs(ndcs, verbose=verbose)
+    from .rxnav import _load
+    from .db import CACHE
+    ndc_rxcui = _load(CACHE / "rxnav_ndc_rxcui.json")
+    out = {}
+    insulin_ndcs = {}
+    for ndc, atcs in ndc_atc.items():
+        if not atcs:
+            continue
+        cls = atcs_to_classes(atcs)
+        if cls & INSULIN_CLASSES:
+            insulin_ndcs[ndc] = ndc_rxcui[ndc]
+        out[ndc] = cls
+    names = rxcui_names(sorted(set(insulin_ndcs.values())))
+    for ndc, rxcui in insulin_ndcs.items():
+        out[ndc] = (out[ndc] - INSULIN_CLASSES) | {insulin_action(names[rxcui])}
+    return out
 
 
 def build_rx_class(con: duckdb.DuckDBPyConnection, ndc_classes: dict[str, set[str]] | None = None,

@@ -55,6 +55,16 @@ def rxcui_to_atc(rxcui: str) -> list[str]:
     return sorted({i["rxclassMinConceptItem"]["classId"] for i in items})
 
 
+def rxcui_names(rxcuis: list[str], cache_dir: Path = CACHE) -> dict[str, str]:
+    """RxNorm normalized name of each concept, e.g. 'insulin glargine 100 UNT/ML ... [Lantus]'. Cached."""
+    path = cache_dir / "rxnav_rxcui_name.json"
+    cache = _load(path)
+    for r in sorted(set(rxcuis) - set(cache)):
+        cache[r] = (_get(f"{BASE}/rxcui/{r}/properties.json", {}).get("properties") or {}).get("name")
+    _save(path, cache)
+    return {r: cache.get(r) for r in rxcuis}
+
+
 def lookup_ndcs(ndcs: list[str], cache_dir: Path = CACHE, verbose: bool = True) -> dict[str, list[str]]:
     """Map each NDC to its ATC level-4 classes ([] if RxNav has no class). Cached."""
     ndc_path, atc_path = cache_dir / "rxnav_ndc_rxcui.json", cache_dir / "rxnav_rxcui_atc.json"

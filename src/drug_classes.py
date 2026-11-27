@@ -44,7 +44,22 @@ CLASS_NAMES = list(CLASSES) + [OTHER]
 DIABETES_MED_CLASSES = {"insulin_basal", "biguanide", "sulfonylurea", "thiazolidinedione",
                         "dpp4_inhibitor", "glp1_agonist", "sglt2_inhibitor", "other_glucose_lowering"}
 
-_PREFIXES = sorted(((p, c) for c, ps in CLASSES.items() for p in ps), key=lambda x: -len(x[0]))
+INSULIN_CLASSES = {"insulin_rapid_short", "insulin_basal"}
+# Ingredients that make an insulin product intermediate- or long-acting. Premixed products
+# (70/30 = isophane + regular, Humalog Mix = lispro protamine + lispro) count as basal because
+# they are taken as background insulin, outside a sliding scale.
+BASAL_INSULIN_WORDS = ("glargine", "detemir", "degludec", "isophane", "protamine")
+
+
+def insulin_action(rxnorm_name: str) -> str:
+    """ATC cannot separate insulin action for human insulin: RxNav returns every A10A code
+    (A10AB rapid ... A10AE long) for 'insulin, regular, human'. The RxNorm normalized product name
+    can: it names the ingredient ('insulin glargine', 'insulin isophane, human', 'insulin lispro')."""
+    s = (rxnorm_name or "").lower()
+    return "insulin_basal" if any(w in s for w in BASAL_INSULIN_WORDS) else "insulin_rapid_short"
+
+
+_PREFIXES =sorted(((p, c) for c, ps in CLASSES.items() for p in ps), key=lambda x: -len(x[0]))
 
 
 def atc_to_class(atc: str) -> str:
